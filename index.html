@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مسابقة الرياضيات والبرمجة | تقن 221</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a1a2e;
+    --secondary: #16213e;
+    --accent: #e94560;
+    --gold: #f5a623;
+    --teal: #0f3460;
+    --light: #a8dadc;
+    --white: #f8f9fa;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+    --card-bg: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--primary);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(233,69,96,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(15,52,96,0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(22,33,62,0.8) 0%, transparent 70%);
+    z-index: -1;
+  }
+
+  .particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: float linear infinite;
+    opacity: 0.4;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+
+  /* Screen system */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+
+  /* Header badge */
+  .teacher-badge {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  .teacher-badge .course-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #c0392b);
+    color: white;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 15px rgba(233,69,96,0.4);
+  }
+
+  .teacher-badge h3 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+  }
+
+  .teacher-badge h3 span {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* Welcome screen */
+  .welcome-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 50px 40px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  .logo-icon {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+    border-radius: 50%;
+    margin: 0 auto 25px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    box-shadow: 0 0 40px rgba(233,69,96,0.5);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(233,69,96,0.5); }
+    50% { box-shadow: 0 0 60px rgba(233,69,96,0.8), 0 0 80px rgba(245,166,35,0.3); }
+  }
+
+  .welcome-card h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--white), var(--light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .welcome-card .subtitle {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    margin-bottom: 35px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 35px;
+  }
+
+  .info-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .info-box .num { font-size: 24px; font-weight: 900; color: var(--accent); }
+  .info-box .lbl { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 18px;
+    text-align: right;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--white);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+    background: rgba(233,69,96,0.1);
+    box-shadow: 0 0 20px rgba(233,69,96,0.2);
+  }
+
+  .form-group select option { background: var(--secondary); color: white; }
+
+  .btn-start {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent) 0%, #c0392b 100%);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 25px rgba(233,69,96,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-start::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: 0.5s;
+  }
+
+  .btn-start:hover::before { left: 100%; }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(233,69,96,0.5); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* Quiz screen */
+  #quiz-screen {
+    padding: 20px;
+    align-items: stretch;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+  }
+
+  .student-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .student-name { font-size: 15px; font-weight: 700; }
+  .student-class { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+  .quiz-stats {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 20px; font-weight: 900; color: var(--gold); }
+  .stat-lbl { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+  .timer-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(233,69,96,0.15);
+    border: 1px solid rgba(233,69,96,0.3);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  /* Progress */
+  .progress-container {
+    margin-bottom: 20px;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px rgba(233,69,96,0.5);
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 35px;
+    margin-bottom: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .q-num {
+    background: linear-gradient(135deg, var(--accent), #c0392b);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .q-topic {
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 10px;
+  }
+
+  .q-text {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.7;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+
+  /* Options */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 580px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .quiz-stats { gap: 12px; }
+    .quiz-header { flex-wrap: wrap; gap: 10px; }
+    .welcome-card { padding: 35px 25px; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .q-text { font-size: 16px; }
+    .cert-body { padding: 30px 20px; }
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 16px 20px;
+    color: var(--white);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(233,69,96,0.1), transparent);
+    opacity: 0;
+    transition: 0.3s;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(233,69,96,0.2);
+  }
+
+  .option-btn:hover:not(:disabled)::before { opacity: 1; }
+
+  .option-btn .opt-letter {
+    min-width: 32px; height: 32px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--accent);
+    transition: 0.3s;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    background: rgba(46,204,113,0.15);
+    border-color: var(--correct);
+    box-shadow: 0 0 20px rgba(46,204,113,0.3);
+    animation: correctPop 0.4s ease;
+  }
+
+  .option-btn.correct .opt-letter {
+    background: var(--correct);
+    color: white;
+  }
+
+  .option-btn.wrong {
+    background: rgba(231,76,60,0.15);
+    border-color: var(--wrong);
+    animation: shake 0.4s ease;
+  }
+
+  .option-btn.wrong .opt-letter {
+    background: var(--wrong);
+    color: white;
+  }
+
+  .option-btn.show-correct {
+    background: rgba(46,204,113,0.1);
+    border-color: rgba(46,204,113,0.5);
+  }
+
+  .option-btn:disabled { cursor: not-allowed; }
+
+  @keyframes correctPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  /* Feedback */
+  .feedback-box {
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-top: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    animation: fadeIn 0.4s ease;
+    display: none;
+  }
+
+  .feedback-box.correct-fb {
+    background: rgba(46,204,113,0.12);
+    border: 1px solid rgba(46,204,113,0.4);
+  }
+
+  .feedback-box.wrong-fb {
+    background: rgba(231,76,60,0.12);
+    border: 1px solid rgba(231,76,60,0.4);
+  }
+
+  .feedback-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+
+  .feedback-text h4 { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .feedback-text p { font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+
+  .feedback-box.correct-fb .feedback-text h4 { color: var(--correct); }
+  .feedback-box.wrong-fb .feedback-text h4 { color: var(--wrong); }
+
+  /* Next button */
+  .btn-next {
+    width: 100%;
+    background: linear-gradient(135deg, var(--teal), #0f3460);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 15px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: none;
+    margin-top: 15px;
+  }
+
+  .btn-next:hover { background: linear-gradient(135deg, #1a4a7a, #1a4a7a); transform: translateY(-1px); }
+
+  /* Results screen */
+  .results-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 45px 40px;
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    animation: scaleIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  }
+
+  .result-emoji {
+    font-size: 70px;
+    margin-bottom: 20px;
+    animation: bounce 1s ease infinite alternate;
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+  }
+
+  .results-card h2 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) calc(var(--pct) * 1%), rgba(255,255,255,0.1) 0);
+    margin: 25px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 0 40px rgba(233,69,96,0.3);
+  }
+
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    background: var(--primary);
+    border-radius: 50%;
+  }
+
+  .score-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .score-inner .big-num {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--accent);
+    display: block;
+  }
+
+  .score-inner .score-label { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 10px;
+  }
+
+  .stat-box .s-num { font-size: 22px; font-weight: 900; }
+  .stat-box .s-lbl { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+  .stat-box.correct-stat .s-num { color: var(--correct); }
+  .stat-box.wrong-stat .s-num { color: var(--wrong); }
+  .stat-box.time-stat .s-num { color: var(--gold); }
+
+  .overall-feedback {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: right;
+    line-height: 1.8;
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+  }
+
+  .overall-feedback h4 {
+    color: var(--gold);
+    font-size: 15px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .btn-cert {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), #e67e22);
+    color: var(--primary);
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 25px rgba(245,166,35,0.4);
+  }
+
+  .btn-cert:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(245,166,35,0.5); }
+
+  .btn-retry {
+    width: 100%;
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-retry:hover { border-color: var(--accent); color: var(--white); }
+
+  /* Certificate screen */
+  #cert-screen {
+    background: linear-gradient(135deg, #0d0d1a 0%, #1a0a2e 50%, #0d1a0d 100%);
+    padding: 20px;
+  }
+
+  .cert-wrapper {
+    max-width: 750px;
+    width: 100%;
+    animation: scaleIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .cert-body {
+    background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 50px 50px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(245,166,35,0.3), inset 0 0 60px rgba(0,0,0,0.5);
+    text-align: center;
+  }
+
+  .cert-body::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 14px;
+    pointer-events: none;
+  }
+
+  .cert-body::after {
+    content: '🎓';
+    position: absolute;
+    font-size: 200px;
+    opacity: 0.04;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .cert-corner {
+    position: absolute;
+    width: 60px; height: 60px;
+    border-color: var(--gold);
+    border-style: solid;
+    border-width: 0;
+    opacity: 0.5;
+  }
+
+  .cert-corner.tl { top: 15px; right: 15px; border-top-width: 3px; border-right-width: 3px; border-radius: 0 8px 0 0; }
+  .cert-corner.tr { top: 15px; left: 15px; border-top-width: 3px; border-left-width: 3px; border-radius: 8px 0 0 0; }
+  .cert-corner.bl { bottom: 15px; right: 15px; border-bottom-width: 3px; border-right-width: 3px; border-radius: 0 0 0 8px; }
+  .cert-corner.br { bottom: 15px; left: 15px; border-bottom-width: 3px; border-left-width: 3px; border-radius: 0 0 8px 0; }
+
+  .cert-stars {
+    font-size: 24px;
+    margin-bottom: 12px;
+    letter-spacing: 8px;
+  }
+
+  .cert-title-ar {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+
+  .cert-main-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 5px;
+    text-shadow: 0 0 30px rgba(245,166,35,0.5);
+  }
+
+  .cert-subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 30px;
+  }
+
+  .cert-divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 20px 0;
+  }
+
+  .cert-given-to {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 10px;
+  }
+
+  .cert-name {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 2px 20px rgba(255,255,255,0.3);
+    margin-bottom: 5px;
+  }
+
+  .cert-class {
+    font-size: 16px;
+    color: var(--light);
+    margin-bottom: 25px;
+  }
+
+  .cert-achievement {
+    background: rgba(245,166,35,0.1);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 12px;
+    padding: 18px 30px;
+    margin: 20px 0;
+    display: inline-block;
+  }
+
+  .cert-achievement .ach-score {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+  }
+
+  .cert-achievement .ach-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .cert-description {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.8;
+    max-width: 450px;
+    margin: 15px auto;
+  }
+
+  .cert-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 35px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .cert-sig { text-align: center; }
+  .sig-line {
+    width: 140px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 8px auto;
+  }
+
+  .sig-name { font-size: 13px; font-weight: 700; color: var(--gold); }
+  .sig-title { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  .cert-date { font-size: 12px; color: rgba(255,255,255,0.4); text-align: center; }
+  .cert-seal {
+    width: 70px; height: 70px;
+    background: linear-gradient(135deg, var(--gold), #e67e22);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 0 25px rgba(245,166,35,0.5);
+  }
+
+  .cert-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .btn-print {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #c0392b);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 6px 20px rgba(233,69,96,0.3);
+  }
+
+  .btn-print:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(233,69,96,0.4); }
+
+  .btn-home {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-home:hover { border-color: var(--accent); color: white; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    top: -10px;
+    animation: confettiFall linear forwards;
+    z-index: 1000;
+    border-radius: 2px;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    .cert-body, .cert-body * { visibility: visible; }
+    .cert-body { position: fixed; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+    .cert-actions { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- ====== WELCOME SCREEN ====== -->
+<div class="screen active" id="welcome-screen">
+  <div class="teacher-badge">
+    <div class="course-tag">📚 مقرر تقن 221</div>
+    <h3>إعداد: <span>أستاذة رجاء خليل</span> | قسم الحاسوب</h3>
+  </div>
+
+  <div class="welcome-card">
+    <div class="logo-icon">💻</div>
+    <h1>مسابقة الرياضيات والبرمجة</h1>
+    <p class="subtitle">الوحدة الأولى — بايثون والمكتبات</p>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="num">20</div>
+        <div class="lbl">سؤالاً</div>
+      </div>
+      <div class="info-box">
+        <div class="num">4</div>
+        <div class="lbl">خيارات لكل سؤال</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>👩‍🎓 اسم الطالبة</label>
+      <input type="text" id="student-name" placeholder="أدخلي اسمك الكامل..." />
+    </div>
+
+    <div class="form-group">
+      <label>🏫 الصف / الشعبة</label>
+      <select id="student-class">
+        <option value="">اختاري صفك...</option>
+        <option>الصف الأول — الشعبة أ</option>
+        <option>الصف الأول — الشعبة ب</option>
+        <option>الصف الأول — الشعبة ج</option>
+        <option>الصف الثاني — الشعبة أ</option>
+        <option>الصف الثاني — الشعبة ب</option>
+        <option>الصف الثاني — الشعبة ج</option>
+        <option>الصف الثالث — الشعبة أ</option>
+        <option>الصف الثالث — الشعبة ب</option>
+      </select>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">🚀 ابدئي المسابقة</button>
+  </div>
+</div>
+
+<!-- ====== QUIZ SCREEN ====== -->
+<div class="screen" id="quiz-screen">
+  <div class="quiz-header">
+    <div class="student-info">
+      <div class="avatar">👩‍🎓</div>
+      <div>
+        <div class="student-name" id="display-name">—</div>
+        <div class="student-class" id="display-class">—</div>
+      </div>
+    </div>
+    <div class="quiz-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="score-display">0</div>
+        <div class="stat-lbl">نقطة</div>
+      </div>
+      <div class="timer-display">
+        ⏱ <span id="timer">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-info">
+      <span id="q-counter">السؤال 1 من 20</span>
+      <span id="q-percent">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-meta">
+      <span class="q-num" id="q-num-badge">س 1</span>
+      <span class="q-topic" id="q-topic-badge">الدرس الأول</span>
+    </div>
+    <div class="q-text" id="question-text">نص السؤال</div>
+    <div class="options-grid" id="options-container"></div>
+    <div class="feedback-box" id="feedback-box">
+      <div class="feedback-icon" id="fb-icon">✅</div>
+      <div class="feedback-text">
+        <h4 id="fb-title">إجابة صحيحة!</h4>
+        <p id="fb-msg">تفسير الإجابة</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()">السؤال التالي ←</button>
+</div>
+
+<!-- ====== RESULTS SCREEN ====== -->
+<div class="screen" id="results-screen">
+  <div class="results-card">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <h2 id="result-title">أحسنتِ!</h2>
+    <p id="result-student" style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:5px;"></p>
+
+    <div class="score-circle" id="score-circle" style="--pct:0">
+      <div class="score-inner">
+        <span class="big-num" id="final-score">0</span>
+        <span class="score-label">من 20</span>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box correct-stat">
+        <div class="s-num" id="correct-count">0</div>
+        <div class="s-lbl">✅ صحيحة</div>
+      </div>
+      <div class="stat-box wrong-stat">
+        <div class="s-num" id="wrong-count">0</div>
+        <div class="s-lbl">❌ خاطئة</div>
+      </div>
+      <div class="stat-box time-stat">
+        <div class="s-num" id="time-taken">0:00</div>
+        <div class="s-lbl">⏱ الوقت</div>
+      </div>
+    </div>
+
+    <div class="overall-feedback" id="overall-feedback">
+      <h4>📝 التغذية الراجعة الشاملة</h4>
+      <span id="feedback-text">—</span>
+    </div>
+
+    <button class="btn-cert" onclick="showCertificate()">🏅 احصلي على شهادتك</button>
+    <button class="btn-retry" onclick="restartQuiz()">🔄 إعادة المسابقة</button>
+  </div>
+</div>
+
+<!-- ====== CERTIFICATE SCREEN ====== -->
+<div class="screen" id="cert-screen">
+  <div class="cert-wrapper">
+    <div class="cert-body" id="cert-body">
+      <div class="cert-corner tl"></div>
+      <div class="cert-corner tr"></div>
+      <div class="cert-corner bl"></div>
+      <div class="cert-corner br"></div>
+
+      <div class="cert-stars">⭐ ⭐ ⭐</div>
+      <div class="cert-title-ar">مملكة البحرين — وزارة التربية والتعليم</div>
+      <div class="cert-main-title">شهادة إتمام المسابقة</div>
+      <div class="cert-subtitle">مادة تقنية المعلومات | تقن 221 | الوحدة الأولى</div>
+
+      <div class="cert-divider"></div>
+
+      <div class="cert-given-to">تُمنح هذه الشهادة للطالبة المتميزة</div>
+      <div class="cert-name" id="cert-name">—</div>
+      <div class="cert-class" id="cert-class">—</div>
+
+      <div class="cert-achievement">
+        <span class="ach-score" id="cert-score">—</span>
+        <span class="ach-desc">في مسابقة الرياضيات والبرمجة بلغة بايثون</span>
+      </div>
+
+      <p class="cert-description" id="cert-desc">
+        لإتمامها بنجاح مسابقة الوحدة الأولى "الرياضيات في البرمجة" والتي تضمنت مفاهيم علاقة الرياضيات بالبرمجة، تطبيقات بايثون، وتوظيف المكتبات.
+      </p>
+
+      <div class="cert-divider"></div>
+
+      <div class="cert-footer">
+        <div class="cert-sig">
+          <div style="font-size:28px;">🌟</div>
+          <div class="sig-line"></div>
+          <div class="sig-name">أ. رجاء خليل</div>
+          <div class="sig-title">معلمة الحاسوب | قسم تقنية المعلومات</div>
+        </div>
+        <div>
+          <div class="cert-date" id="cert-date">—</div>
+          <div style="color:rgba(255,255,255,0.4);font-size:11px;margin-top:4px;">تقن 221</div>
+        </div>
+        <div class="cert-seal">🏆</div>
+      </div>
+    </div>
+
+    <div class="cert-actions">
+      <button class="btn-print" onclick="window.print()">🖨️ طباعة الشهادة</button>
+      <button class="btn-home" onclick="restartQuiz()">🏠 العودة للبداية</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== QUESTIONS DATABASE ======
+const questions = [
+  // --- Lesson 1: علاقة الرياضيات بالبرمجة ---
+  {
+    topic: "الدرس الأول",
+    q: "أي من الخيارات الآتية يمثل أحد الأسباب الرئيسية لأهمية الرياضيات في البرمجة؟",
+    opts: ["فهم أعمق للخوارزميات وتحسينها", "تصميم واجهات المستخدم بشكل جذاب", "إدارة قواعد البيانات بشكل فعال", "تعلم لغات البرمجة بسهولة"],
+    ans: 0,
+    explain: "الرياضيات تساعد في فهم كيفية عمل الخوارزميات وتحسينها، وحل المشكلات المعقدة بطرق مبتكرة وفعالة."
+  },
+  {
+    topic: "الدرس الأول",
+    q: "أي من المفاهيم الرياضية الآتية يُستخدم بشكل شائع في تطوير الألعاب؟",
+    opts: ["اللوغاريتمات فقط", "الأعداد الأولية فقط", "القوى والتسارع والزوايا", "المصفوفات الخطية فقط"],
+    ans: 2,
+    explain: "لإنشاء ألعاب واقعية، يجب فهم القوى والتسارع والزوايا والمسافات لحساب حركة الشخصيات والأجسام داخل اللعبة."
+  },
+  {
+    topic: "الدرس الأول",
+    q: "ما هو الدور الرئيسي للرياضيات في مجال التشفير؟",
+    opts: ["تصميم واجهات المستخدم الآمنة", "توليد مفاتيح التشفير وتحديد قوة الأمان", "تخزين البيانات بشكل مشفر", "تحليل الأخطاء في البرامج"],
+    ans: 1,
+    explain: "تقنيات التشفير مثل خوارزمية RSA تعتمد على نظرية الأعداد لتوليد مفاتيح التشفير وتحديد قوة الأمان."
+  },
+  {
+    topic: "الدرس الأول",
+    q: "أي من المجالات الآتية لا تعتمد بشكل مباشر على الرياضيات؟",
+    opts: ["الذكاء الاصطناعي", "معالجة الصور", "إدارة قواعد البيانات", "تطوير الألعاب"],
+    ans: 2,
+    explain: "إدارة قواعد البيانات تعتمد بصورة أكبر على مفاهيم البرمجة والبنى التنظيمية، وليس مباشرة على الرياضيات كالذكاء الاصطناعي أو معالجة الصور."
+  },
+  {
+    topic: "الدرس الأول",
+    q: "لماذا تُعتبر الرياضيات شرطاً أساسياً للعمل في مجال الذكاء الاصطناعي؟",
+    opts: ["لتحسين سرعة المعالج", "لتدريب نماذج التعلم الآلي", "لتصميم واجهات المستخدم", "لكتابة الأكواد بلغات متخصصة"],
+    ans: 1,
+    explain: "الذكاء الاصطناعي والتعلم الآلي يعتمدان بشكل كبير على الرياضيات (الإحصاء والجبر الخطي) لتدريب نماذج التعلم واتخاذ القرارات."
+  },
+  // --- Lesson 1: فروع الرياضيات ---
+  {
+    topic: "فروع الرياضيات",
+    q: "أي من فروع الرياضيات يلعب دوراً أساسياً في مجال التشفير وأمن المعلومات؟",
+    opts: ["الإحصاء والاحتمالات", "نظرية المجموعات", "نظرية الأعداد", "الجبر الخطي"],
+    ans: 2,
+    explain: "نظرية الأعداد لها علاقة عميقة بالتشفير وأمن المعلومات، خاصة في مجال الأعداد الأولية والتحليل إلى عوامل."
+  },
+  {
+    topic: "فروع الرياضيات",
+    q: "ما هو الفرع الرياضي الأساسي في معالجة الصور والرسوميات ثلاثية الأبعاد؟",
+    opts: ["الجبر الخطي", "المنطق الرياضي", "نظرية المجموعات", "الإحصاء والاحتمالات"],
+    ans: 0,
+    explain: "الجبر الخطي يُستخدم بشكل مكثف في معالجة وتعديل الصور والرسوميات ثلاثية الأبعاد مثل الدوران والتحجيم."
+  },
+  {
+    topic: "فروع الرياضيات",
+    q: "أي فرع من فروع الرياضيات يُستخدم في تصميم قواعد البيانات العلائقية؟",
+    opts: ["نظرية الأعداد", "نظرية المجموعات", "المنطق الرياضي", "الجبر الخطي"],
+    ans: 1,
+    explain: "نظرية المجموعات تُستخدم في بناء هياكل البيانات الأساسية كالقوائم والمصفوفات والأشجار وتصميم قواعد البيانات العلائقية."
+  },
+  {
+    topic: "فروع الرياضيات",
+    q: "التعلم الآلي والذكاء الاصطناعي يعتمدان بشكل كبير على:",
+    opts: ["نظرية المجموعات", "الإحصاء والاحتمالات", "نظرية الأعداد", "المنطق الرياضي"],
+    ans: 1,
+    explain: "أبرز المجالات في علوم الحاسوب تعتمد على الإحصاء والاحتمالات في الذكاء الاصطناعي وبناء نماذج التنبؤ."
+  },
+  // --- Lesson 2: تطبيقات بايثون ---
+  {
+    topic: "الدرس الثاني",
+    q: "أي من المكتبات التالية في بايثون تستخدم بشكل أساسي في علم البيانات والتحليل الإحصائي؟",
+    opts: ["Matplotlib فقط", "NumPy فقط", "SciPy فقط", "جميع الخيارات السابقة"],
+    ans: 3,
+    explain: "كل من Matplotlib وNumPy وSciPy تُستخدم بشكل أساسي في علم البيانات والتحليل الإحصائي، كل منها بطريقة مختلفة."
+  },
+  {
+    topic: "الدرس الثاني",
+    q: "ما هو الدور الرئيسي لمكتبة SciPy في برمجة بايثون؟",
+    opts: ["إنشاء الرسوم البيانية", "حل المعادلات الرياضية المختلفة", "التعامل مع البيانات النصية", "بناء نماذج التعلم الآلي"],
+    ans: 1,
+    explain: "تستخدم SciPy لحل المعادلات الرياضية المختلفة مثل التكامل والتفاضل والمشتقات وحل المعادلات الخطية."
+  },
+  {
+    topic: "الدرس الثاني",
+    q: "أي من العبارات التالية صحيحة حول علاقة الرياضيات بالبرمجة؟",
+    opts: ["الرياضيات غير ضرورية للبرمجة", "الرياضيات مهمة فقط في مجالات محددة", "الرياضيات هي أساس العديد من مهام البرمجة", "الرياضيات تجعل البرمجة أكثر صعوبة"],
+    ans: 2,
+    explain: "الرياضيات هي حجر الزاوية في برمجة بايثون وهي تُمكّن المبرمجين من حل مشكلات معقدة في مختلف المجالات."
+  },
+  {
+    topic: "الدرس الثاني",
+    q: "ما هي أهمية فهم الأساسيات الرياضية لمبرمج بايثون؟",
+    opts: ["ليس لها أهمية كبيرة", "تساعد في فهم كيفية عمل الخوارزميات", "تجعل البرمجة أكثر متعة فقط", "تجعل المبرمج متخصصاً في مجال معين"],
+    ans: 1,
+    explain: "فهم الأساسيات الرياضية يساعد في فهم كيفية عمل الخوارزميات، وتحسين أداء البرامج، وحل المشاكل المعقدة."
+  },
+  // --- Lesson 3: المكتبات ---
+  {
+    topic: "الدرس الثالث",
+    q: "ما المقصود بالمكتبة البرمجية في بايثون؟",
+    opts: ["مجموعة من الملفات النصية", "مجموعة من الوحدات النمطية التي تحتوي على دوال قابلة لإعادة الاستخدام", "أداة لتصميم واجهات المستخدم", "برنامج مستقل يعمل بدون لغة برمجية"],
+    ans: 1,
+    explain: "المكتبة البرمجية هي مجموعة من الوحدات النمطية المكونة من دوال تقوم بمهام شائعة يمكن إعادة استخدامها بدلاً من إعادة كتابتها."
+  },
+  {
+    topic: "الدرس الثالث",
+    q: "أي مكتبة من المكتبات التالية تُستخدم لإنتاج عدد عشوائي في بايثون؟",
+    opts: ["sys", "random", "math", "datetime"],
+    ans: 1,
+    explain: "مكتبة random هي المكتبة المضمنة في بايثون المخصصة لتوليد الأعداد العشوائية."
+  },
+  {
+    topic: "الدرس الثالث",
+    q: "أي من المكتبات التالية تُستخدم للتعامل مع التاريخ والوقت في بايثون؟",
+    opts: ["random", "math", "datetime", "os"],
+    ans: 2,
+    explain: "مكتبة datetime هي المكتبة المضمنة المخصصة للعمل مع التواريخ والأوقات."
+  },
+  {
+    topic: "الدرس الثالث",
+    q: "أي مما يلي هو الطريقة الصحيحة لاستيراد مكتبة math وحساب الجذر التربيعي للعدد 16؟",
+    opts: [
+      "import math  ثم  print(math.sqrt(16))",
+      "from math import sqrt  ثم  print(sqrt(16))",
+      "import math as m  ثم  print(m.sqrt(16))",
+      "كل ما سبق صحيح"
+    ],
+    ans: 3,
+    explain: "كل الطرق الثلاثة صحيحة لاستيراد مكتبة math واستخدام دالة sqrt. يوجد عدة طرق للاستيراد في بايثون."
+  },
+  {
+    topic: "الدرس الثالث",
+    q: "ما هي الوظيفة الأساسية لمكتبة matplotlib في بايثون؟",
+    opts: ["إجراء العمليات الحسابية المعقدة", "التعامل مع التواريخ والأوقات", "إنشاء الرسوم البيانية والمخططات", "تحليل النصوص"],
+    ans: 2,
+    explain: "matplotlib هي مكتبة تساعد في إنشاء الرسوم البيانية والمخططات المتعددة الأشكال وعرضها."
+  },
+  {
+    topic: "الدرس الثالث",
+    q: "أي من الأوامر التالية يستخدم لتثبيت مكتبة pandas في بايثون؟",
+    opts: ["install pandas", "pandas install pip", "pip install pandas", "python pandas"],
+    ans: 2,
+    explain: "الأمر الصحيح لتثبيت أي مكتبة خارجية في بايثون هو: pip install اسم_المكتبة"
+  },
+  {
+    topic: "الدرس الثالث",
+    q: "ما هي الميزة الرئيسية التي تكتسبها من استخدام مكتبات بايثون؟",
+    opts: ["زيادة حجم الكود البرمجي", "تقليل الوقت اللازم لتطوير البرامج", "جعل البرامج أكثر تعقيداً", "الحاجة إلى تعلم لغات برمجة أخرى"],
+    ans: 1,
+    explain: "المكتبات توفر وظائف جاهزة تقلل من الوقت والجهد اللازمين لتطوير البرامج وتجنب إعادة كتابة الكود من الصفر."
+  }
+];
+
+// ====== STATE ======
+let currentQ = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let startTime = null;
+let timerInterval = null;
+let studentName = '';
+let studentClass = '';
+let answered = false;
+
+// ====== PARTICLES ======
+function createParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['#e94560','#f5a623','#a8dadc','#ffffff'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (8 + Math.random() * 15) + 's';
+    p.style.animationDelay = Math.random() * 10 + 's';
+    p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+    container.appendChild(p);
+  }
+}
+
+createParticles();
+
+// ====== QUIZ LOGIC ======
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  studentName = document.getElementById('student-name').value.trim();
+  studentClass = document.getElementById('student-class').value;
+
+  if (!studentName) {
+    document.getElementById('student-name').style.borderColor = '#e94560';
+    document.getElementById('student-name').focus();
+    document.getElementById('student-name').placeholder = '⚠️ أدخلي اسمك أولاً...';
+    return;
+  }
+  if (!studentClass) {
+    document.getElementById('student-class').style.borderColor = '#e94560';
+    return;
+  }
+
+  currentQ = 0;
+  score = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  answered = false;
+
+  document.getElementById('display-name').textContent = studentName;
+  document.getElementById('display-class').textContent = studentClass;
+  document.getElementById('score-display').textContent = '0';
+
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+  const s = String(elapsed % 60).padStart(2, '0');
+  document.getElementById('timer').textContent = m + ':' + s;
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  const total = questions.length;
+  const pct = Math.round((currentQ / total) * 100);
+
+  document.getElementById('q-counter').textContent = `السؤال ${currentQ + 1} من ${total}`;
+  document.getElementById('q-percent').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-num-badge').textContent = `س ${currentQ + 1}`;
+  document.getElementById('q-topic-badge').textContent = q.topic;
+  document.getElementById('question-text').textContent = q.q;
+
+  // Hide feedback & next
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none';
+  fb.className = 'feedback-box';
+  document.getElementById('btn-next').style.display = 'none';
+
+  // Build options
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(selected, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback-box');
+  const fbTitle = document.getElementById('fb-title');
+  const fbMsg = document.getElementById('fb-msg');
+  const fbIcon = document.getElementById('fb-icon');
+
+  if (selected === q.ans) {
+    btn.classList.add('correct');
+    score++;
+    correctCount++;
+    document.getElementById('score-display').textContent = score;
+    fb.className = 'feedback-box correct-fb';
+    fbIcon.textContent = '✅';
+    fbTitle.textContent = '🎉 إجابة صحيحة!';
+    fbMsg.textContent = q.explain;
+    // Flash score
+    const scoreEl = document.getElementById('score-display');
+    scoreEl.style.transform = 'scale(1.4)';
+    setTimeout(() => scoreEl.style.transform = 'scale(1)', 300);
+  } else {
+    btn.classList.add('wrong');
+    wrongCount++;
+    allBtns[q.ans].classList.add('show-correct');
+    fb.className = 'feedback-box wrong-fb';
+    fbIcon.textContent = '❌';
+    fbTitle.textContent = 'إجابة خاطئة';
+    const letters = ['أ', 'ب', 'ج', 'د'];
+    fbMsg.textContent = `الإجابة الصحيحة هي: (${letters[q.ans]}) ${q.opts[q.ans]}. ${q.explain}`;
+  }
+
+  fb.style.display = 'flex';
+  document.getElementById('btn-next').style.display = 'block';
+  document.getElementById('btn-next').textContent = currentQ < questions.length - 1 ? 'السؤال التالي ←' : '🏁 إنهاء المسابقة';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    loadQuestion();
+  } else {
+    endQuiz();
+  }
+}
+
+function endQuiz() {
+  clearInterval(timerInterval);
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60);
+  const s = String(elapsed % 60).padStart(2, '0');
+  const timeStr = `${m}:${s}`;
+  const pct = Math.round((score / questions.length) * 100);
+
+  document.getElementById('result-student').textContent = `👩‍🎓 ${studentName} | ${studentClass}`;
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('correct-count').textContent = correctCount;
+  document.getElementById('wrong-count').textContent = wrongCount;
+  document.getElementById('time-taken').textContent = timeStr;
+  document.getElementById('score-circle').style.setProperty('--pct', pct);
+
+  let emoji, title, feedback;
+  if (pct === 100) {
+    emoji = '🏆'; title = 'ممتازة! علامة كاملة!';
+    feedback = `رائعة يا ${studentName}! حصلتِ على علامة كاملة 20/20. أداؤكِ استثنائي ويدل على فهم عميق لمحتوى الوحدة الأولى. أنتِ متفوقة في الرياضيات والبرمجة!`;
+  } else if (pct >= 85) {
+    emoji = '🌟'; title = 'أحسنتِ! نتيجة ممتازة!';
+    feedback = `عمل رائع يا ${studentName}! نتيجتك ${score}/20 تعكس فهماً ممتازاً للمادة. بعض الأسئلة احتاجت مراجعة بسيطة. واصلي هذا التفوق!`;
+  } else if (pct >= 70) {
+    emoji = '👍'; title = 'جيد جداً!';
+    feedback = `أحسنتِ يا ${studentName}! نتيجتك ${score}/20 جيدة جداً. راجعي الدروس التي أخطأتِ فيها، خاصة موضوع المكتبات والفروع الرياضية، وستصلين لدرجات أعلى!`;
+  } else if (pct >= 50) {
+    emoji = '📚'; title = 'جيد، واصلي المراجعة!';
+    feedback = `يا ${studentName}، نتيجتك ${score}/20 تحتاج إلى مزيد من المراجعة. ركزي على الدروس الثلاثة: علاقة الرياضيات بالبرمجة، تطبيقات بايثون، وتوظيف المكتبات. أنتِ قادرة على التحسن!`;
+  } else {
+    emoji = '💪'; title = 'تحتاجين مراجعة أكثر!';
+    feedback = `لا تيأسي يا ${studentName}! نتيجتك ${score}/20. اقرئي المحتوى مرة أخرى بعناية، خاصة المفاهيم الأساسية. مع الممارسة والمراجعة ستتحسنين بالتأكيد!`;
+  }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('feedback-text').textContent = feedback;
+
+  if (pct >= 70) { launchConfetti(); }
+
+  showScreen('results-screen');
+}
+
+function showCertificate() {
+  const elapsed = Math.floor((Date.now() - startTime) / 1000) || 0;
+  const pct = Math.round((score / questions.length) * 100);
+
+  document.getElementById('cert-name').textContent = studentName;
+  document.getElementById('cert-class').textContent = studentClass;
+  document.getElementById('cert-score').textContent = `${score} / ${questions.length} (${pct}%)`;
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString('ar-BH', { year:'numeric', month:'long', day:'numeric' });
+
+  let grade = '';
+  if (pct === 100) grade = 'بتقدير امتياز مع مرتبة الشرف';
+  else if (pct >= 85) grade = 'بتقدير امتياز';
+  else if (pct >= 70) grade = 'بتقدير جيد جداً';
+  else if (pct >= 50) grade = 'بتقدير جيد';
+  else grade = 'بعد المشاركة في المسابقة';
+
+  document.getElementById('cert-desc').textContent =
+    `${grade} في مسابقة الوحدة الأولى "الرياضيات في البرمجة" التي تضمنت مفاهيم علاقة الرياضيات بالبرمجة، تطبيقات بايثون، وتوظيف المكتبات البرمجية.`;
+
+  showScreen('cert-screen');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#e94560','#f5a623','#2ecc71','#3498db','#9b59b6','#ffffff'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2 + Math.random() * 3) + 's';
+      c.style.animationDelay = Math.random() * 2 + 's';
+      c.style.transform = `rotate(${Math.random() * 360}deg)`;
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5000);
+    }, i * 30);
+  }
+}
+
+function restartQuiz() {
+  clearInterval(timerInterval);
+  document.getElementById('student-name').value = '';
+  document.getElementById('student-class').value = '';
+  document.getElementById('student-name').style.borderColor = '';
+  document.getElementById('student-class').style.borderColor = '';
+  document.getElementById('student-name').placeholder = 'أدخلي اسمك الكامل...';
+  showScreen('welcome-screen');
+}
+</script>
+</body>
+</html>
